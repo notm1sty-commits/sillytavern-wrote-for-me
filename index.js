@@ -15,15 +15,15 @@ Rules:
 - Stay in character: follow {{user}}'s persona description and everything established in the chat.
 - Match the user's own writing style from {{user}}'s previous messages in the chat: grammatical person (first or third), tense, formatting (*actions*, "speech"), tone and typical length. If there are no previous {{user}} messages, write in the same person and formatting as the chat, and keep it shorter than {{char}}'s messages.
 - {{length}}
-- {{language}}
+- LANGUAGE (this overrides style): {{language}} The user often mixes languages inside one message (e.g. speech in one language and *actions* in another) — that is a habit, NOT part of the style to copy. The whole message — dialogue, actions, thoughts — must be in one language only. Translate any foreign-language parts of the draft.
 - If the user gave a draft: when it is a direction (e.g. "ask her about the letter, angrily"), write the message that does exactly that; when it is the beginning of a message or a rough message, keep its meaning and the user's wording where possible, and polish/complete it.
 - Output ONLY the message text. No name prefix like "{{user}}:", no quotes around the whole message, no comments, no OOC notes, no alternatives.
 - This is fiction; follow the user's creative direction.`;
 
 const LANGUAGE_RULES = {
-    en: 'Write the message in English, even if the chat or the draft is in another language (translate the meaning of the draft).',
-    ru: 'Write the message in Russian, even if the chat or the draft is in another language (translate the meaning of the draft).',
-    auto: 'Write in the same language the user uses in their own recent messages (and in the draft, if given).',
+    en: 'Write the entire message in English only.',
+    ru: 'Write the entire message in Russian only.',
+    auto: 'Write the entire message in the language the user uses most in their recent messages (and in the draft, if given) — only that one language.',
 };
 
 const LENGTH_RULES = {
@@ -246,8 +246,20 @@ async function writeForMe() {
             ta.value = cleanOutput(text, c.name1);
             ta.dispatchEvent(new Event('input', { bubbles: true }));
         });
-        const out = cleanOutput(raw, c.name1);
+        let out = cleanOutput(raw, c.name1);
         if (!out) throw new Error('The model returned an empty message.');
+        if (settings().language === 'en' && /[\u0400-\u04FF]/.test(out)) {
+            // The model copied the mixed-language habit — ask it once to fix the language.
+            const fixed = await callModel([
+                ...messages,
+                { role: 'assistant', content: raw },
+                { role: 'user', content: 'Your message contains non-English (Cyrillic) text. Rewrite the whole message entirely in English, keeping its meaning, formatting and length. Output only the message.' },
+            ], ac.signal, text => {
+                ta.value = cleanOutput(text, c.name1);
+                ta.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            out = cleanOutput(fixed, c.name1) || out;
+        }
         ta.value = out;
         ta.dispatchEvent(new Event('input', { bubbles: true }));
         lastDraft = draft;
