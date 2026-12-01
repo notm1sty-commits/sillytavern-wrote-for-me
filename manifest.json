@@ -1,0 +1,12 @@
+{
+    "display_name": "Write for Me",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "notm1sty",
+    "version": "0.1.0",
+    "homePage": "https://github.com/notm1sty-commits/sillytavern-wrote-for-me",
+    "auto_update": true
+}

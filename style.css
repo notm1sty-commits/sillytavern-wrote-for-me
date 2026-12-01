@@ -1,0 +1,53 @@
+/* Write for Me */
+
+.wfm-btn {
+    cursor: pointer;
+    opacity: 0.75;
+    font-size: 1.1em;
+    padding: 0 4px;
+}
+
+.wfm-btn:hover {
+    opacity: 1;
+}
+
+.wfm-btn.fa-circle-stop {
+    opacity: 1;
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+#send_textarea.wfm-writing {
+    opacity: 0.8;
+}
+
+.wfm-settings label {
+    display: block;
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.wfm-settings small {
+    display: block;
+}
+
+.wfm-muted {
+    opacity: 0.65;
+    font-size: 0.9em;
+}
+
+.wfm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.wfm-row label {
+    margin: 0;
+}
+
+.menu_button.wfm-small {
+    padding: 3px 8px;
+    font-size: 0.85em;
+    margin: 0;
+}
