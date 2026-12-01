@@ -98,7 +98,7 @@ function clip(text, max) {
     return t.length > max ? t.slice(0, max) + '\n[...]' : t;
 }
 
-/** Clean the model output: drop reasoning, code fences, a leading "Name:" and wrapping quotes. */
+/** Clean the model output: drop reasoning, code fences and a leading "Name:". Quotes stay — they may be the user's dialogue style. */
 function cleanOutput(text, userName) {
     let t = String(text ?? '');
     t = t.replace(/<(think|thinking|reasoning)>[\s\S]*?<\/\1>/gi, '');
@@ -107,7 +107,6 @@ function cleanOutput(text, userName) {
     if (fence) t = fence[1].trim();
     const names = [userName, '{{user}}'].filter(Boolean).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     if (names.length) t = t.replace(new RegExp(`^(?:${names.join('|')})\\s*:\\s*`, 'i'), '');
-    if (/^"[^"]*"$/.test(t) && !t.slice(1, -1).includes('"')) t = t.slice(1, -1);
     return t.trim();
 }
 
